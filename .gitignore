@@ -1,0 +1,93 @@
+﻿@'
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+venv/
+.venv/
+env/
+envs/
+
+# IDE
+.vscode/
+.idea/
+
+# Temporary files
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+# Experimental root-level scripts
+/03_rl_engineer_console.py
+/04_train_rl_residual_online.py
+/bc_model.py
+/capture_demo.py
+/capture_turn_experiment.py
+/consultas.py
+/dataset.py
+/drive_bc.py
+/pretrain_bc.py
+/rl_server.py
+/telemetry_sender.py
+/test_bc.py
+/test_turn_nn.py
+/train_bc.py
+/train_ppo.py
+/train_turn_nn.py
+
+# Experimental root-level directories
+/checkpoints/
+/demo_data/
+/logs_v8_no_freeze/
+/models/
+/models_curriculum/
+/models_v8_no_freeze/
+/phase3/
+/turn_experiment/
+
+# Exclude intermediate checkpoint files inside final/models
+/final/models/segment_*_checkpoints/*
+
+# Keep the 12 checkpoints required by the RL training script
+!/final/models/segment_01_checkpoints/
+!/final/models/segment_01_checkpoints/rn_segment_01_epoch_005.pth
+!/final/models/segment_02_checkpoints/
+!/final/models/segment_02_checkpoints/rn_segment_02_epoch_089.pth
+!/final/models/segment_03_checkpoints/
+!/final/models/segment_03_checkpoints/rn_segment_03_epoch_059.pth
+!/final/models/segment_04_checkpoints/
+!/final/models/segment_04_checkpoints/rn_segment_04_epoch_008.pth
+!/final/models/segment_05_checkpoints/
+!/final/models/segment_05_checkpoints/rn_segment_05_epoch_010.pth
+!/final/models/segment_06_checkpoints/
+!/final/models/segment_06_checkpoints/rn_segment_06_epoch_019.pth
+!/final/models/segment_07_checkpoints/
+!/final/models/segment_07_checkpoints/rn_segment_07_epoch_003.pth
+!/final/models/segment_08_checkpoints/
+!/final/models/segment_08_checkpoints/rn_segment_08_epoch_110.pth
+!/final/models/segment_09_checkpoints/
+!/final/models/segment_09_checkpoints/rn_segment_09_epoch_046.pth
+!/final/models/segment_10_checkpoints/
+!/final/models/segment_10_checkpoints/rn_segment_10_epoch_044.pth
+!/final/models/segment_11_checkpoints/
+!/final/models/segment_11_checkpoints/rn_segment_11_epoch_110.pth
+!/final/models/segment_12_checkpoints/
+!/final/models/segment_12_checkpoints/rn_segment_12_epoch_065.pth
+'@ | Set-Content -Encoding utf8 .gitignore
+
+@'
+
+# Local Assetto Corsa game files
+/fast_lane.ai
+
+# Auxiliary local data
+/data/
+/reference_offset_profile.npy
+'@ | Add-Content -Encoding utf8 .gitignore
+
+# Large experimental output
+/final/test_results/test_steps_residual_20260926_184316.csv

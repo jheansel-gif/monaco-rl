@@ -1,0 +1,167 @@
+import socket,json,numpy as np,torch
+import torch.nn as nn
+
+BASE=r"E:\monaco_rl\final"
+
+MODEL1=BASE+r"\models\segment_01_checkpoints\rn_segment_01_epoch_005.pth"
+STATS1=BASE+r"\models\rn_segment_01_normalization.json"
+
+MODEL2=BASE+r"\models\segment_02_checkpoints\rn_segment_02_epoch_089.pth"
+STATS2=BASE+r"\models\rn_segment_02_normalization.json"
+
+# RN03 - MISMA ESTRUCTURA DE CARGA QUE RN01 Y RN02
+MODEL3=BASE+r"\models\segment_03_checkpoints\rn_segment_03_epoch_059.pth"
+STATS3=BASE+r"\models\rn_segment_03_normalization.json"
+
+OBS_PORT=5010
+CONTROL_PORT=5005
+SERVER="127.0.0.1"
+
+START1,END1=0.8248,0.8919
+START2,END2=0.8919,0.0000
+START3,END3=0.0000,0.1440
+
+class TurnNN(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.net=nn.Sequential(
+            nn.Linear(7,128),nn.ReLU(),
+            nn.Linear(128,128),nn.ReLU(),
+            nn.Linear(128,64),nn.ReLU(),
+            nn.Linear(64,3)
+        )
+    def forward(self,x):
+        y=self.net(x)
+        return torch.cat([
+            torch.tanh(y[:,0:1]),
+            torch.sigmoid(y[:,1:2]),
+            torch.sigmoid(y[:,2:3])
+        ],1)
+
+def load_model(model_path,stats_path):
+    with open(stats_path,encoding="utf-8") as f:
+        stats=json.load(f)
+    mean=np.array(stats["mean"],dtype=np.float32)
+    std=np.maximum(np.array(stats["std"],dtype=np.float32),1e-6)
+    model=TurnNN()
+    model.load_state_dict(torch.load(model_path,map_location="cpu"))
+    model.eval()
+    return model,mean,std
+
+model1,mean1,std1=load_model(MODEL1,STATS1)
+model2,mean2,std2=load_model(MODEL2,STATS2)
+model3,mean3,std3=load_model(MODEL3,STATS3)
+
+obs=socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
+obs.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
+obs.bind(("0.0.0.0",OBS_PORT))
+cmd=socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
+
+def send(s,t,b):
+    msg=f"{s:.6f},{t:.6f},{b:.6f}"
+    cmd.sendto(msg.encode(),(SERVER,CONTROL_PORT))
+
+def in_seg1(p):
+    return START1 <= p <= END1
+
+def in_seg2(p):
+    # EXACTAMENTE LA LOGICA DEL TEST 01+02:
+    # RN02 cubre 0.8919 -> 1.0 -> 0.0.
+    return p >= START2 or p < END2
+
+def in_seg3(p):
+    return START3 <= p < END3
+
+active=None
+n=0
+
+print("="*75)
+print("TEST ACUMULADO RN SEGMENTO 01 + SEGMENTO 02 + SEGMENTO 03")
+print("="*75)
+print("RN01:",MODEL1)
+print("RN02:",MODEL2)
+print("RN03:",MODEL3)
+print()
+print("RN01 : 0.8248 -> 0.8919")
+print("RN02 : 0.8919 -> 1.0 -> 0.0")
+print("RN03 : 0.0 -> 0.1440")
+print("Fuera de los segmentos: CONTROL MANUAL")
+print()
+print("Esperando telemetria UDP 5010...")
+print()
+
+try:
+    while True:
+        data,_=obs.recvfrom(4096)
+        try:
+            v=list(map(float,data.decode().split(",")))
+        except:
+            continue
+        if len(v)!=10:
+            continue
+
+        x,z,speed,real_steer,real_throttle,real_brake,offset,heading,progress,curve=v
+
+        if in_seg1(progress):
+            segment=1
+        elif in_seg2(progress):
+            segment=2
+        elif in_seg3(progress):
+            segment=3
+        else:
+            segment=None
+
+        if segment!=active:
+            if active is not None:
+                send(0.0,0.0,0.0)
+            active=segment
+
+            if active==1:
+                print(f"\n>>> RN01 ACTIVADA | progress={progress:.6f}")
+            elif active==2:
+                print(f"\n>>> RN02 ACTIVADA | progress={progress:.6f}")
+            elif active==3:
+                print(f"\n>>> RN03 ACTIVADA | progress={progress:.6f}")
+            else:
+                print(f"\n<<< RN DESACTIVADA | progress={progress:.6f} | CONTROL MANUAL")
+
+        if active==1:
+            model,mean,std,label=model1,mean1,std1,"RN01"
+        elif active==2:
+            model,mean,std,label=model2,mean2,std2,"RN02"
+        elif active==3:
+            model,mean,std,label=model3,mean3,std3,"RN03"
+        else:
+            send(0.0,0.0,0.0)
+            continue
+
+        o=np.array([
+            x,z,speed,offset,heading,progress,curve
+        ],dtype=np.float32)
+        o=(o-mean)/std
+
+        with torch.no_grad():
+            a=model(
+                torch.tensor(o,dtype=torch.float32).unsqueeze(0)
+            ).numpy()[0]
+
+        steer=float(np.clip(a[0],-1.0,1.0))
+        throttle=float(np.clip(a[1],0.2,1.0))
+        brake=float(np.clip(a[2],0.0,1.0))
+
+        send(steer,throttle,brake)
+        n+=1
+
+        if n%10==0:
+            print(
+                f"{label} | progress={progress:.4f} | "
+                f"speed={speed:.3f} | S={steer:.3f} | "
+                f"T={throttle:.3f} | B={brake:.3f}"
+            )
+
+except KeyboardInterrupt:
+    print("\nTEST DETENIDO.")
+finally:
+    send(0.0,0.0,0.0)
+    obs.close()
+    cmd.close()

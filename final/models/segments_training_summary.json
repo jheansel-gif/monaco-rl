@@ -1,0 +1,136 @@
+{
+  "segments": [
+    {
+      "segment": 1,
+      "start": 0.8248,
+      "end": 0.8919,
+      "samples": 7757,
+      "best_epoch": 124,
+      "val_loss": 0.01873968759471182,
+      "mae_steer": 0.09302415698766708,
+      "mae_throttle": 0.1004699245095253,
+      "mae_brake": 0.0363306887447834
+    },
+    {
+      "segment": 2,
+      "start": 0.8919,
+      "end": 0.0,
+      "samples": 8167,
+      "best_epoch": 98,
+      "val_loss": 0.010514832612763536,
+      "mae_steer": 0.06471250206232071,
+      "mae_throttle": 0.06756240129470825,
+      "mae_brake": 0.020821386948227882
+    },
+    {
+      "segment": 3,
+      "start": 0.0,
+      "end": 0.144,
+      "samples": 8633,
+      "best_epoch": 118,
+      "val_loss": 0.012103429587551437,
+      "mae_steer": 0.04752521961927414,
+      "mae_throttle": 0.0576220378279686,
+      "mae_brake": 0.03859430178999901
+    },
+    {
+      "segment": 4,
+      "start": 0.144,
+      "end": 0.2547,
+      "samples": 6173,
+      "best_epoch": 119,
+      "val_loss": 0.01782827059371545,
+      "mae_steer": 0.07733450084924698,
+      "mae_throttle": 0.0865233838558197,
+      "mae_brake": 0.05938396230340004
+    },
+    {
+      "segment": 5,
+      "start": 0.2547,
+      "end": 0.3156,
+      "samples": 4478,
+      "best_epoch": 122,
+      "val_loss": 0.01381078970165892,
+      "mae_steer": 0.06998921185731888,
+      "mae_throttle": 0.07554902881383896,
+      "mae_brake": 0.02969462051987648
+    },
+    {
+      "segment": 6,
+      "start": 0.3156,
+      "end": 0.3677,
+      "samples": 4873,
+      "best_epoch": 120,
+      "val_loss": 0.0189883266546949,
+      "mae_steer": 0.07958932965993881,
+      "mae_throttle": 0.09750419110059738,
+      "mae_brake": 0.05640989914536476
+    },
+    {
+      "segment": 7,
+      "start": 0.3677,
+      "end": 0.3949,
+      "samples": 4480,
+      "best_epoch": 119,
+      "val_loss": 0.018415034083383425,
+      "mae_steer": 0.04767345264554024,
+      "mae_throttle": 0.11288505792617798,
+      "mae_brake": 0.034425344318151474
+    },
+    {
+      "segment": 8,
+      "start": 0.3949,
+      "end": 0.4233,
+      "samples": 3172,
+      "best_epoch": 125,
+      "val_loss": 0.013171237581982409,
+      "mae_steer": 0.0929129347205162,
+      "mae_throttle": 0.07923509925603867,
+      "mae_brake": 0.02579127624630928
+    },
+    {
+      "segment": 9,
+      "start": 0.4233,
+      "end": 0.5968,
+      "samples": 10163,
+      "best_epoch": 83,
+      "val_loss": 0.011574041853680855,
+      "mae_steer": 0.06963817775249481,
+      "mae_throttle": 0.0698632299900055,
+      "mae_brake": 0.019955124706029892
+    },
+    {
+      "segment": 10,
+      "start": 0.5968,
+      "end": 0.6939,
+      "samples": 8270,
+      "best_epoch": 120,
+      "val_loss": 0.021242439037384837,
+      "mae_steer": 0.06641675531864166,
+      "mae_throttle": 0.10318369418382645,
+      "mae_brake": 0.06547550857067108
+    },
+    {
+      "segment": 11,
+      "start": 0.6939,
+      "end": 0.7858,
+      "samples": 5762,
+      "best_epoch": 83,
+      "val_loss": 0.016885109452737704,
+      "mae_steer": 0.07751152664422989,
+      "mae_throttle": 0.07813295722007751,
+      "mae_brake": 0.0670807734131813
+    },
+    {
+      "segment": 12,
+      "start": 0.7858,
+      "end": 0.8248,
+      "samples": 3265,
+      "best_epoch": 125,
+      "val_loss": 0.01664157091692706,
+      "mae_steer": 0.07804593443870544,
+      "mae_throttle": 0.0767780989408493,
+      "mae_brake": 0.06596976518630981
+    }
+  ]
+}
